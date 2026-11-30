@@ -699,8 +699,11 @@ class Master:
 def run_distributed(args, domains, cfg):
     master = Master(args, domains, cfg)
     master.serve()
-    print(f"[Master] Menunggu minimal {args.min_workers} Worker terhubung "
-          f"(batas tunggu {args.wait_timeout} detik)...")
+    if args.wait_timeout and args.wait_timeout > 0:
+        print(f"[Master] Menunggu minimal {args.min_workers} Worker terhubung "
+              f"(batas tunggu {args.wait_timeout} detik)...")
+    else:
+        print(f"[Master] Menunggu minimal {args.min_workers} Worker terhubung...")
     waited = 0.0
     while len(master.alive_workers()) < args.min_workers:
         time.sleep(0.5)
@@ -784,9 +787,9 @@ def parse_args():
     p.add_argument("--host", default="0.0.0.0")
     p.add_argument("--port", type=int, default=5000)
     p.add_argument("--min-workers", type=int, default=1,
-                   help="Target jumlah Worker; tetap mulai dengan Worker tersedia setelah timeout")
-    p.add_argument("--wait-timeout", type=float, default=15,
-                   help="Batas tunggu target Worker (detik, 0 = menunggu tak terbatas)")
+                   help="Target jumlah Worker sebelum konfirmasi mulai")
+    p.add_argument("--wait-timeout", type=float, default=0,
+                   help="Batas tunggu target Worker (detik, 0 = tanpa batas); jika habis, lanjut dengan Worker yang tersedia")
     p.add_argument("--discover-port", type=int, default=5001,
                    help="Port UDP untuk Worker menemukan Master otomatis")
     p.add_argument("--lb", choices=["dynamic", "static"], default="dynamic")

@@ -101,12 +101,12 @@ lokal yang meneruskan broadcast; jika broadcast dibatasi, gunakan `--master` den
 ```bash
 python3 master.py --mode distributed --domains domains.txt --limit 20000 --min-workers 3 --lb dynamic
 ```
-Master menunggu sampai target `--min-workers` tercapai. Secara bawaan, jika target belum
-tercapai, Master menunggu maksimum 15 detik; setelah itu Master dapat lanjut dengan Worker
-yang sudah terhubung (minimal satu Worker harus tersedia). Gunakan `--wait-timeout 0`
-untuk tetap menunggu target tanpa batas atau `--wait-timeout 30` untuk menunggu 30 detik.
-Setelah Worker siap, Master meminta konfirmasi: ketik `y` lalu Enter untuk mulai, atau
-`n` lalu Enter untuk membatalkan. Task tidak dibagikan sebelum konfirmasi `y`.
+Master menunggu sampai target `--min-workers` tercapai. Secara bawaan, Master menunggu
+tanpa batas waktu sampai target tercapai. Jika ingin membatasi waktu tunggu dan tetap
+lanjut dengan Worker yang sudah tersedia (minimal satu Worker), gunakan
+`--wait-timeout <detik>`, misalnya `--wait-timeout 30`. Setelah Worker siap, Master
+meminta konfirmasi: ketik `y` lalu Enter untuk mulai, atau `n` lalu Enter untuk
+membatalkan. Task tidak dibagikan sebelum konfirmasi `y`.
 
 `--limit` adalah batas maksimal domain yang dibaca, sedangkan `--chunk-size` menentukan
 jumlah domain dalam satu task. Jumlah task kira-kira `ceil(jumlah domain / chunk-size)`.
@@ -189,7 +189,7 @@ lalu ambil rata-ratanya.
 | `--chunk-size` | 500 | Domain per task; menentukan jumlah task dan peluang paralelisme |
 | `--port` | 5000 | Port Master |
 | `--min-workers` | 1 | Mulai setelah N Worker terhubung |
-| `--wait-timeout` | 15 | Setelah batas ini, Master menjalankan task dengan Worker yang tersedia |
+| `--wait-timeout` | 0 | Batas tunggu target Worker (detik); 0 = menunggu tanpa batas sampai target tercapai |
 | `--discover-port` | 5001 | Port UDP pencarian Master otomatis |
 | `--lb` | `dynamic` | `dynamic` atau `static` |
 | `--hb-timeout` | 6 | Detik tanpa kabar sebelum Worker dianggap mati |
@@ -229,7 +229,7 @@ Tersimpan di folder `results/`:
 |---|---|
 | Worker tidak menemukan Master | Pastikan UDP 5001 diizinkan, perangkat satu jaringan, dan broadcast tidak diblokir; gunakan `--master IP` sebagai alternatif |
 | Worker: `Gagal konek ke Master` | IP/port salah, TCP 5000 belum dibuka, beda jaringan, atau Wi-Fi memblokir antarperangkat |
-| Master menunggu `--min-workers` | Master mulai setelah target tercapai atau timeout; tambahkan Worker, turunkan target, atau atur `--wait-timeout` |
+| Master menunggu `--min-workers` | Master menunggu sampai target tercapai; tambahkan Worker, turunkan target, atau atur `--wait-timeout` untuk memberi batas waktu |
 | Banyak status `TIMEOUT` | DNS publik membatasi query. Kurangi `--limit`, naikkan `--dns-timeout`, atau pakai resolver lokal |
 | Speedup lebih kecil dari yang diharapkan | DNS bersifat I/O-bound dan bisa terbatas oleh jaringan atau resolver. Coba `--threads 4` atau `8`, dan jadikan bahan analisis |
 | Hasil run ke-2 jauh lebih cepat | Cache resolver. Pakai subset domain berbeda per run atau rata-ratakan beberapa kali run |
